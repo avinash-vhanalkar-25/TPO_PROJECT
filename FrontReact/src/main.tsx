@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import './i18n';
 
 
 // import "primereact/resources/themes/bootstrap4-light-blue/theme.css";
@@ -34,7 +35,7 @@ import App from './App.tsx'
 // import "primereact/resources/themes/nano/theme.css"; // useful
 // import "primereact/resources/themes/saga-blue/theme.css";
 // import "primereact/resources/themes/saga-green/theme.css";
-import "primereact/resources/themes/saga-orange/theme.css"; // 5
+// import "primereact/resources/themes/saga-orange/theme.css"; // 5
 // import "primereact/resources/themes/saga-purple/theme.css";
 // import "primereact/resources/themes/vela-blue/theme.css"; // 3
 // import "primereact/resources/themes/vela-green/theme.css";
@@ -43,7 +44,6 @@ import "primereact/resources/themes/saga-orange/theme.css"; // 5
 // import "primereact/resources/themes/arya-blue/theme.css"; //
 // import "primereact/resources/themes/arya-green/theme.css";
 // import "primereact/resources/themes/arya-orange/theme.css";
-// import "primereact/resources/themes/arya-purple/theme.css"; // 1
         
 
 import "primeicons/primeicons.css";

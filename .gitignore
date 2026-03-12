@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .vscode/
 test.md
+node_modules/
+package-lock.json

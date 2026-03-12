@@ -1,4 +1,5 @@
 import { Card } from "primereact/card";
+import './StatsCard.css';
 
 interface StatsCardProps {
   title: string;
@@ -29,8 +30,8 @@ export default function StatsCard({
 }: StatsCardProps) {
   
   return (
-    <Card className={`shadow-2 border-round-xl`}
-    style={{ background: colorMap[severity] }}>
+    <Card className="shadow-4 border-round-xl stats-card-hover"
+    style={{ background: colorMap[severity], color: 'white', transition: 'transform 0.2s, box-shadow 0.2s' }}>
       <div className="flex justify-content-between align-items-center">
         
         {/* Left Section */}
