@@ -1,4 +1,4 @@
-from fastapi import FastAPI, 
+from fastapi import FastAPI 
 from api.v1.endpoints.tables import router as tables_router
 
 app = FastAPI()
