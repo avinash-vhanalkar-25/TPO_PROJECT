@@ -7,7 +7,7 @@ from services.crud_service import DBService
 
 app = FastAPI()
 
-
+router = APIRouter()
 
 @app.post("/get/{model}")
 def get_tables(model: str, req: Optional[QueryOutput] = None, db: Session = Depends(get_db)):
