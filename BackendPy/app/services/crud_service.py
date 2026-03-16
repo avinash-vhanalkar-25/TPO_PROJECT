@@ -27,6 +27,7 @@ class DBService:
             sort_col = req_data.sort_col if req_data.sort_col is not None else config["sort_col"]
             limit = req_data.limit if req_data.limit is not None else config["limit"]
             offset = req_data.offset if req_data.offset is not None else config["offset"]
+
         sort_col=json.loads(sort_col)
         column = list(sort_col.keys())[0]
         
@@ -45,7 +46,7 @@ class DBService:
         result = db.execute(
             query,
             {
-                "filters": json.dumps(filters),
+                "filters": json.dumps(json.loads(filters)),
                 "sort_column": column,
                 "sort_direction": direction,
                 "limit": limit,
