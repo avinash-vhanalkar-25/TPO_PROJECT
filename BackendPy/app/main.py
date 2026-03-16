@@ -1,7 +1,6 @@
 from fastapi import FastAPI 
-from api.v1.endpoints.tables import router as tables_router
+from app.api.v1.endpoints.crud_apis import router as crud_router
 
 app = FastAPI()
 
-app.include_router(tables_router, prefix="/api/v1")
-
+app.include_router(crud_router, prefix="/api/v1")

@@ -1,19 +1,20 @@
 from typing import Optional
 from sqlalchemy import text, select, func
-from db import session
+from app.db import session
 from app.schemas.api_schemas import QueryOutput
-from db.db_config import GET_FUNCS
 import json
+import pandas as pd
 
 class DBService:
-    def get_data(db: session, model: str, req_data: Optional[QueryOutput]):        
+    def get_data(self,db: session, model: str, req_data: Optional[QueryOutput]):        
 
-        config = GET_FUNCS.get(model)
+        config = self.get_model_schema(model,"getmodels")
+        
         
         if not config:
             raise ValueError(f"Model '{model}' not found")
 
-        func_name = config["fun_name"]
+        func_name = config["function_name"]
 
         if req_data is None:
             filters = config["filters"]
@@ -27,8 +28,10 @@ class DBService:
             limit = req_data.limit if req_data.limit is not None else config["limit"]
             offset = req_data.offset if req_data.offset is not None else config["offset"]
 
+        sort_col=json.loads(sort_col)
         column = list(sort_col.keys())[0]
-        direction = sort_col[column]
+        
+        direction = sort_col[column] # {"name"}
 
 
         query = text(f"""SELECT * FROM {func_name}(
@@ -43,7 +46,7 @@ class DBService:
         result = db.execute(
             query,
             {
-                "filters": json.dumps(filters),
+                "filters": json.dumps(json.loads(filters)),
                 "sort_column": column,
                 "sort_direction": direction,
                 "limit": limit,
@@ -51,3 +54,23 @@ class DBService:
             }
         )
         return result.mappings().all()
+    
+    def get_model_schema(self,model_name, sheet_name):
+        FILE_PATH = r"app\\data\\schema\\tables_schema.xlsx"
+        
+        df = pd.read_excel(FILE_PATH, sheet_name=sheet_name)
+
+        row = df[df["model_name"] == model_name]
+
+        if row.empty:
+            return {}
+
+        result = row.iloc[0].to_dict()
+
+        if isinstance(result["function_name"], str):
+            result["function_name"] = result["function_name"].strip()
+
+        return result
+    
+# schema=get_model_schema("assessments")
+# print(schema)
