@@ -2,7 +2,6 @@ from typing import Optional
 from sqlalchemy import text, select, func
 from db import session
 from schemas.api_schemas import QueryOutput
-from db.db_config import GET_FUNCS
 import json
 import pandas as pd
 
