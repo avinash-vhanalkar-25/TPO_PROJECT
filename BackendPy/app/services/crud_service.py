@@ -1,20 +1,20 @@
 from typing import Optional
 from sqlalchemy import text, select, func
-from db import session
-from schemas.api_schemas import QueryOutput
+from app.db import session
+from app.schemas.api_schemas import QueryOutput
 import json
 import pandas as pd
 
 class DBService:
     def get_data(self,db: session, model: str, req_data: Optional[QueryOutput]):        
 
-        config = self.get_model_schema(model)
+        config = self.get_model_schema(model,"getmodels")
         
         
         if not config:
             raise ValueError(f"Model '{model}' not found")
 
-        func_name = config["fun_name"]
+        func_name = config["function_name"]
 
         if req_data is None:
             filters = config["filters"]
@@ -27,9 +27,10 @@ class DBService:
             sort_col = req_data.sort_col if req_data.sort_col is not None else config["sort_col"]
             limit = req_data.limit if req_data.limit is not None else config["limit"]
             offset = req_data.offset if req_data.offset is not None else config["offset"]
-
+        sort_col=json.loads(sort_col)
         column = list(sort_col.keys())[0]
-        direction = sort_col[column]
+        
+        direction = sort_col[column] # {"name"}
 
 
         query = text(f"""SELECT * FROM {func_name}(
@@ -53,9 +54,10 @@ class DBService:
         )
         return result.mappings().all()
     
-    def get_model_schema(self,model_name):
-        FILE_PATH = r"data\\schema\\tables_schema.xlsx"
-        df = pd.read_excel(FILE_PATH, sheet_name="")
+    def get_model_schema(self,model_name, sheet_name):
+        FILE_PATH = r"app\\data\\schema\\tables_schema.xlsx"
+        
+        df = pd.read_excel(FILE_PATH, sheet_name=sheet_name)
 
         row = df[df["model_name"] == model_name]
 
