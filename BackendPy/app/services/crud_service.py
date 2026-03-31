@@ -71,6 +71,4 @@ class DBService:
             result["function_name"] = result["function_name"].strip()
 
         return result
-    
-# schema=get_model_schema("assessments")
-# print(schema)
+
