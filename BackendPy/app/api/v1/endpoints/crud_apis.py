@@ -1,9 +1,7 @@
 from typing import Optional
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import text
 from sqlalchemy.orm import Session
-
 from app.db.session import get_db
 from app.schemas.api_schemas import QueryOutput
 from app.services.crud_service import DBService
@@ -52,7 +50,6 @@ def get_profile(student_id: int = Query(..., gt=0), db: Session = Depends(get_db
                     "paid_amount": student.get("applicable_fee"),
                     "pending_amount": 0 if student.get("payment_status") == "PAID" else pending_amount,
                     "payment_status": student.get("payment_status"),
-                    "payment_categories": student.get("payment_categories"),
                 },
             },
         }
