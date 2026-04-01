@@ -79,7 +79,6 @@ export default function Home() {
           <p className="text-600 text-xl m-0">Here's your Training & Placement overview.</p>
         </div>
         <div className="flex gap-3 mt-4 md:mt-0">
-          <Button label="New Drive" icon="pi pi-plus" className="p-button-rounded p-button-primary shadow-2" onClick={() => navigate('/placement')} />
           <Button label="Add Student" icon="pi pi-user-plus" className="p-button-rounded p-button-outlined shadow-2 bg-white" onClick={() => navigate('/students')} />
         </div>
       </div>
