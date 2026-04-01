@@ -1,5 +1,5 @@
 from sqlalchemy.orm import declarative_base, sessionmaker
-from db.base import engine
+from app.db.base import engine
 
 SessionLocal = sessionmaker(
     autocommit=False,
@@ -8,3 +8,9 @@ SessionLocal = sessionmaker(
 )
 Base = declarative_base()
 
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
