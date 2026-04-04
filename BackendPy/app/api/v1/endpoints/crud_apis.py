@@ -69,3 +69,11 @@ def get_tables(model: str, req: Optional[QueryOutput] = None, db: Session = Depe
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@router.delete("/delete/{model}/{pk}")
+def delete_data(model: str, pk: int, db: Session = Depends(get_db)):
+    try:
+        service = DBService()
+        return service.delete_data(db, model, pk)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
