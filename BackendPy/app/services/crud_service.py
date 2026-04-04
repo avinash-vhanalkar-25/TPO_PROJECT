@@ -73,52 +73,52 @@ class DBService:
 
         return result
 
+    def delete_data(self, db: Session, model: str, pk: int):
 
-def delete_data(self, db: Session, model: str, pk: int):
+        config = self.get_model_schema(model, "deletemodels")
 
-    config = self.get_model_schema(model, "deletemodels")
+        if not config:
+            return {
+                "status": False,
+                "message": f"Model '{model}' not found in Excel"
+            }
 
-    if not config:
+        pk_column = config.get("primary_key")
+        table_name = config.get("model_name")
+
+        if not pk_column:
+            return {
+                "status": False,
+                "message": "Primary key not defined"
+            }
+
+        query = text(f"""
+            DELETE FROM {table_name}
+            WHERE {pk_column} = :pk
+            RETURNING *
+        """)
+
+        try:
+            result = db.execute(query, {"pk": pk})
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            return {
+                "status": False,
+                "message": str(e)
+            }
+
+        deleted_record = result.mappings().first()
+
+        if deleted_record:
+            return {
+                "status": True,
+                "message": "Record deleted successfully",
+                "deleted_data": dict(deleted_record)
+            }
+
         return {
             "status": False,
-            "message": f"Model '{model}' not found in Excel"
+            "message": "Record not found",
+            "deleted_data": None
         }
-
-    pk_column = config.get("primary_key")
-    table_name = config.get("model_name")
-
-    if not pk_column:
-        return {
-            "status": False,
-            "message": "Primary key not defined"
-        }
-
-    query = text(f"""
-        DELETE FROM {table_name}
-        WHERE {pk_column} = :pk
-        RETURNING *
-    """)
-
-    try:
-        result = db.execute(query, {"pk": pk})
-        db.commit()
-    except Exception as e:
-        db.rollback()
-        return {
-            "status": False,
-            "message": str(e)
-        }
-
-    deleted_record = result.mappings().first()
-
-    if deleted_record:
-        return {
-            "status": True,
-            "message": "Record deleted successfully",
-            "deleted_data": deleted_record
-        }
-
-    return {
-        "status": False,
-        "message": "Record not found"
-    }
