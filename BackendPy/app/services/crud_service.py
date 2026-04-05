@@ -1,10 +1,11 @@
 from typing import Optional
-from sqlalchemy import text, select, func
+from sqlalchemy import text, select, func,inspect
 from app.db import session
 from app.schemas.api_schemas import QueryOutput
 import json
 import pandas as pd
 from sqlalchemy.orm import Session
+from fastapi import HTTPException
 
 class DBService:
     def get_data(self,db: session, model: str, req_data: Optional[QueryOutput]):        
@@ -122,3 +123,67 @@ class DBService:
             "message": "Record not found",
             "deleted_data": None
         }
+
+    def upsert_data(self, db, model: str, payload):
+        records = self._normalize_payload(payload)
+        config = self.get_model_schema(model, "upsertmodels")
+        main_table = self._resolve_table_name(model, config)
+
+        inspector = inspect(db.bind)
+        if main_table not in inspector.get_table_names():
+            raise HTTPException(status_code=400, detail=f"Table '{main_table}' does not exist")
+
+        try:
+            db.execute(
+                text("SELECT public.dynamic_upsert(CAST(:main_table AS TEXT), CAST(:data AS JSONB))"),
+                {
+                    "main_table": main_table,
+                    "data": json.dumps(records)
+                }
+            )
+
+            db.commit()
+
+            return {
+                "status": True,
+                "message": f"Upsert on '{model}' completed successfully"
+            }
+
+        except HTTPException:
+            db.rollback()
+            raise
+
+        except Exception as exc:
+            db.rollback()
+            raise HTTPException(status_code=500, detail=str(exc))
+
+    def _normalize_payload(self, payload):
+        if isinstance(payload, list):
+            if not payload:
+                raise HTTPException(status_code=400, detail="Payload list is empty")
+            return payload
+
+        if isinstance(payload, dict) and "data" in payload:
+            records = payload["data"]
+
+            if isinstance(records, dict):
+                records = [records]
+
+            if not isinstance(records, list) or not records:
+                raise HTTPException(status_code=400, detail="'data' must be non-empty")
+
+            return records
+
+        raise HTTPException(status_code=400, detail="Invalid payload format")
+
+    def _resolve_table_name(self, model: str, config: dict):
+        table_name = (
+            config.get("table_name")
+            or config.get("model_name")
+            or model
+        )
+
+        if not table_name.endswith("s"):
+            table_name += "s"
+
+        return table_name
