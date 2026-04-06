@@ -13,7 +13,194 @@
   "English": "English",
   "Marathi": "Marathi",
   "Profile": "Profile",
-  "Logout": "Logout"
-  "Profile": "Profile",
-  "Logout": "Logout"
+  "Logout": "Logout",
+  "users": {
+    "user_id": true,
+    "first_name": true,
+    "last_name": true,
+    "email": true,
+    "user_name": true,
+    "category": false,
+    "gender": true,
+    "phone_num": true,
+    "specialisation": false,
+    "is_active": true
+  },
+  "placements": {
+    "placement_id": true,
+    "student_id": true,
+    "company_id": true,
+    "exp_in_years": false,
+    "tech_stack": true,
+    "interview_mode": true,
+    "joining_date": true,
+    "offer_date": false,
+    "is_active": true
+  },
+  "fees": {
+    "student_fee_id": true,
+    "enrollment_id": true,
+    "total_fee": true,
+    "discount_amount": false,
+    "applicable_fee": true,
+    "payment_status": true,
+    "remark": false
+  },
+  "user_role": {
+    "user_id": true,
+    "role_id": true,
+    "created_at": false
+  },
+  "user_permissions": {
+    "permission_id": true,
+    "permission_name": true,
+    "created_at": false
+  },
+  "user_sessions": {
+    "user_sessions_id": true,
+    "user_id": true,
+    "expiers_at": false,
+    "created_at": true
+  },
+  "view_name": {
+    "view_id": true,
+    "view_name": true
+  },
+  "view_permission": {
+    "view_permission_id": true,
+    "view_id": true,
+    "permission_id": true
+  },
+  "view_permission_role": {
+    "view_permission_role_id": true,
+    "user_name": true,
+    "view_name": true
+  },
+  "assessments": {
+    "assessment_id": true,
+    "batch_id": true,
+    "assessment_name": true,
+    "assessment_type": true,
+    "total_marks": true,
+    "start_date": true,
+    "end_date": true,
+    "assessment_file_url": false,
+    "user_id": true,
+    "created_at": true,
+    "updated_at": true
+  },
+  "assessment_submission": {
+    "submission_id": true,
+    "assessment_id": true,
+    "enrollment_id": true,
+    "submission_file_url": false,
+    "review_status": true,
+    "feedback": false,
+    "reviewed_by": true,
+    "created_at": true,
+    "updated_at": true
+  },
+  "batch_trainer": {
+    "batch_trainer_id": true,
+    "batch_code": false,
+    "fname": true,
+    "lname": true
+  },
+  "courses": {
+    "course_id": true,
+    "course_name": true,
+    "description": true,
+    "duration_months": true,
+    "mode": false
+  },
+  "education": {
+    "education_id": true,
+    "specialisation": true,
+    "description": true
+  },
+  "enrollment_category": {
+    "category_id": true,
+    "category": false,
+    "created_at": true
+  },
+  "student_enrollments": {
+    "enrollment_id": true,
+    "student_id": true,
+    "batch_id": false,
+    "admission_date": true,
+    "is_active": true,
+    "placement_status": true
+  },
+  "batches": {
+    "batch_id": true,
+    "course_id": true,
+    "start_date": true,
+    "end_date": true,
+    "batch_time": true,
+    "batch_code": false
+  },
+  "interview_assistance": {
+    "interview_assistance_id": true,
+    "placement_id": true,
+    "interview_id": true
+  },
+  "job_postings": {
+    "job_posting_id": true,
+    "company_name": true,
+    "job_title": true,
+    "job_type": true,
+    "job_location": true,
+    "work_mode": true,
+    "min_package": true,
+    "max_package": true,
+    "status": false,
+    "posted_date": true,
+    "application_deadline": true
+  },
+  "companies": {
+    "company_id": true,
+    "company_name": true,
+    "company_type": true,
+    "contact": true,
+    "email": true,
+    "country": true,
+    "city": true,
+    "created_at": true,
+    "updated_at": true
+  },
+  "payment_transactions": {
+    "payment_id": true,
+    "payment_mode": true,
+    "user_name": true,
+    "amount_paid": true,
+    "transaction_id": false,
+    "transaction_type": true,
+    "payment_category": true,
+    "remark": true,
+    "created_at": true
+  },
+  "payment_category": {
+    "payment_type_id": true,
+    "payment_category": true
+  },
+  "attendance": {
+    "attendance_id": true,
+    "batch_id": true,
+    "student_name": true,
+    "course_name": true,
+    "attendance_date": true,
+    "check_in_time": true,
+    "check_out_time": false
+  },
+  "notifications": {
+    "notification_id": true,
+    "user_name": true,
+    "title": true,
+    "description": true,
+    "schedule": true,
+    "schedule_type": false,
+    "course_name": true,
+    "created_at": true,
+    "updated_at": true
+  }
 }

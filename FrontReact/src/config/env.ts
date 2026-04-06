@@ -1,4 +1,4 @@
 export const env = {
-  API_URL: "",//import.meta.env.VITE_API_URL,
-  NODE_ENV:"" //import.meta.env.MODE
+  API_URL: "http://127.0.0.1:8000",
+  NODE_ENV: "development"
 };
