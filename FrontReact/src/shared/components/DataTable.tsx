@@ -19,6 +19,7 @@ export interface ColumnConfig {
 interface ReusableDataTableProps {
   data: any[];
   columns: ColumnConfig[];
+  allColumns?: ColumnConfig[];   // ✅ ADD THIS
   dataKey?: string;
   headerTitle?: string;
   onDataChange?: (newData: any[]) => void;
@@ -27,6 +28,7 @@ interface ReusableDataTableProps {
 export default function DataTable({
   data,
   columns,
+   allColumns,   // ✅ ADD THIS
   dataKey = "id",
   headerTitle = "Manage Records",
   onDataChange,
@@ -103,7 +105,9 @@ export default function DataTable({
   const saveRecord = () => {
     setSubmitted(true);
     // Use first column as a loosely required field for validation example
-    const firstField = columns[0].field;
+    // const firstField = columns[0].field;
+
+    const firstField = (allColumns || columns)[0].field;
 
     if (record[firstField]?.trim()) {
       let _records = [...tableData];
@@ -259,7 +263,7 @@ export default function DataTable({
       </div>
 
       <Dialog visible={recordDialog} style={{ width: '32rem' }} breakpoints={{ '960px': '75vw', '641px': '90vw' }} header="Record Details" modal className="p-fluid" footer={recordDialogFooter} onHide={hideDialog}>
-        {columns.map((col, index) => (
+        {(allColumns || columns).map((col, index) => (
           <div className="field mb-4" key={col.field}>
             <label htmlFor={col.field} className="font-bold block mb-2">{col.header}</label>
             <InputText 
@@ -290,4 +294,5 @@ export default function DataTable({
       </Dialog>
     </>
   );
+  
 }

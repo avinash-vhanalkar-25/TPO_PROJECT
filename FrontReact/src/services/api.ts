@@ -33,12 +33,31 @@ api.interceptors.response.use(
   }
 );
 
-// Public API instance (no auth header — for signup dropdowns, public data)
 export const publicApi = axios.create({
   baseURL: env.API_URL,
   headers: {
     'Content-Type': 'application/json'
   }
 });
+
+export const getModelData = async (modelName: string, payload: any = {}) => {
+  try {
+    const response = await api.post(`/api/v1/get/${modelName}`, payload);
+    return response.data;
+  } catch (error) {
+    console.error(`Error fetching ${modelName}:`, error);
+    throw error;
+  }
+};
+
+export const postModelData = async (modelName: string, payload: any = {}) => {
+  try {
+    const response = await api.post(`/api/v1/post/${modelName}`, payload);
+    return response.data;
+  } catch (error) {
+    console.error(`Error posting ${modelName}:`, error);
+    throw error;
+  }
+};
 
 export default api;

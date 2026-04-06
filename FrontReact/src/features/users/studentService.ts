@@ -1,4 +1,4 @@
-import api from '../../services/api';
+import api, { postModelData } from '../../services/api';
 import type { Student } from './Student.model';
 
 export const studentService = {
@@ -13,7 +13,7 @@ export const studentService = {
   },
 
   create: async (data: Partial<Student>) => {
-    return api.post('/students', data);
+    return postModelData('students', data);
   },
 
   update: async (id: number, data: Partial<Student>) => {

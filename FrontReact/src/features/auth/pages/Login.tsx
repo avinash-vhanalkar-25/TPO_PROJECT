@@ -147,7 +147,7 @@ function ApiDropdown({
   useEffect(() => {
     const { idKey, labelKey } = MODEL_FIELD_MAP[model] ?? { idKey: 'id', labelKey: 'name' };
 
-    publicApi.post(`/api/v1/get/${model}`, null)
+    publicApi.post(`/api/v1/get/${model}`, {})
       .then(res => {
         const json = res.data;
         console.log('API RESPONSE:', model, json);

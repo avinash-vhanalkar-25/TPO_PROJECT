@@ -4,6 +4,7 @@ from app.db import session
 from app.schemas.api_schemas import QueryOutput
 import json
 import pandas as pd
+from sqlalchemy.orm import Session
 
 class DBService:
     def get_data(self,db: session, model: str, req_data: Optional[QueryOutput]):        
@@ -72,3 +73,52 @@ class DBService:
 
         return result
 
+    def delete_data(self, db: Session, model: str, pk: int):
+
+        config = self.get_model_schema(model, "deletemodels")
+
+        if not config:
+            return {
+                "status": False,
+                "message": f"Model '{model}' not found in Excel"
+            }
+
+        pk_column = config.get("primary_key")
+        table_name = config.get("model_name")
+
+        if not pk_column:
+            return {
+                "status": False,
+                "message": "Primary key not defined"
+            }
+
+        query = text(f"""
+            DELETE FROM {table_name}
+            WHERE {pk_column} = :pk
+            RETURNING *
+        """)
+
+        try:
+            result = db.execute(query, {"pk": pk})
+            db.commit()
+        except Exception as e:
+            db.rollback()
+            return {
+                "status": False,
+                "message": str(e)
+            }
+
+        deleted_record = result.mappings().first()
+
+        if deleted_record:
+            return {
+                "status": True,
+                "message": "Record deleted successfully",
+                "deleted_data": dict(deleted_record)
+            }
+
+        return {
+            "status": False,
+            "message": "Record not found",
+            "deleted_data": None
+        }
