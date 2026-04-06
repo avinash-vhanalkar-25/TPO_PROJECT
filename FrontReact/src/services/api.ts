@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { env } from '../config/env';
 
+// Authenticated API instance (attaches JWT for protected routes)
 const api = axios.create({
   baseURL: env.API_URL,
   headers: {
@@ -31,5 +32,13 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// Public API instance (no auth header — for signup dropdowns, public data)
+export const publicApi = axios.create({
+  baseURL: env.API_URL,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
 
 export default api;

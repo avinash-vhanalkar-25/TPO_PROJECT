@@ -1,4 +1,10 @@
-html, body, #root {
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
     margin: 0;
     padding: 0;
     width: 100%;
@@ -6,15 +12,18 @@ html, body, #root {
     overflow-x: hidden;
     box-sizing: border-box;
     font-family: var(--font-family);
-    font-size: 13px; /* AWS styling compact font size */
+    font-size: 13px;
+    /* AWS styling compact font size */
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: inherit;
 }
 
 /* PrimeReact DataTable custom tight padding override */
-.p-datatable .p-datatable-tbody > tr > td {
+.p-datatable .p-datatable-tbody>tr>td {
     padding: 0.3rem 0.5rem !important;
 }
 

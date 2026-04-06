@@ -1,168 +1,485 @@
-import { useState } from 'react';
-import { InputText } from 'primereact/inputtext';
-import { Password } from 'primereact/password';
-import { Button } from 'primereact/button';
-import { Checkbox } from 'primereact/checkbox';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { publicApi } from '../../../services/api';
+
+interface DropdownOption {
+  id: number | string;
+  name: string;
+}
+
+function SearchableDropdown({
+  options,
+  value,
+  onChange,
+  placeholder = "Select...",
+  disabled = false,
+  required = false,
+  name,
+}: {
+  options: { id: string | number; name: string }[];
+  value: string;
+  onChange: (e: any) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  required?: boolean;
+  name: string;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const filteredOptions = options.filter(opt =>
+    opt.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const selectedOption = options.find(opt => String(opt.id) === String(value));
+
+  const handleSelect = (id: string | number) => {
+    onChange({ target: { name, value: String(id) } });
+    setIsOpen(false);
+    setSearchTerm('');
+  };
+
+  const selectCls =
+    'w-full h-[38px] pl-3 pr-8 appearance-none bg-[#121212] border border-[#2e2e2e] rounded-md text-white text-xs focus:outline-none focus:border-[#bd57d9] focus:ring-1 focus:ring-[#bd57d9] transition-colors cursor-pointer flex items-center';
+
+  return (
+    <div className="relative" ref={wrapperRef}>
+      <div
+        className={`${selectCls} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+      >
+        <span className={`${selectedOption ? 'text-white' : 'text-gray-500'} truncate block w-full text-left`}>
+          {selectedOption ? selectedOption.name : placeholder}
+        </span>
+        <i
+          className={`pi pi-chevron-down text-gray-400 pointer-events-none text-[10px] transition-transform ${isOpen ? 'rotate-180' : ''
+            } absolute right-3 top-1/2 -translate-y-1/2`}
+        />
+      </div>
+
+      {required && (
+        <input
+          type="text"
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 opacity-0 w-0 h-0 pointer-events-none"
+          required={required}
+          value={value}
+          onChange={() => { }}
+          tabIndex={-1}
+        />
+      )}
+
+      {isOpen && (
+        <div className="absolute z-50 w-full mt-1 bg-[#121212] border border-[#2e2e2e] rounded-md shadow-lg overflow-hidden">
+          <div className="p-2 border-b border-[#2e2e2e]">
+            <div className="relative">
+              <i className="pi pi-search absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-[10px]" />
+              <input
+                type="text"
+                className="w-full h-[30px] pl-7 pr-2 bg-[#1a1a1a] border border-[#2e2e2e] rounded text-white text-xs focus:outline-none focus:border-[#bd57d9]"
+                placeholder="Search..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                autoFocus
+              />
+            </div>
+          </div>
+          <div className="max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-[#2e2e2e] scrollbar-track-transparent">
+            {filteredOptions.length > 0 ? (
+              filteredOptions.map(opt => (
+                <div
+                  key={String(opt.id) + opt.name}
+                  className={`px-3 py-2 text-xs cursor-pointer hover:bg-[#bd57d9]/20 hover:text-[#bd57d9] transition-colors ${String(opt.id) === String(value) ? 'bg-[#bd57d9]/30 text-[#bd57d9]' : 'text-gray-300'
+                    }`}
+                  onClick={() => handleSelect(opt.id)}
+                >
+                  {opt.name}
+                </div>
+              ))
+            ) : (
+              <div className="px-3 py-4 text-xs text-center text-gray-500">
+                No results found
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Mapping: model name → which DB fields are the id and label
+const MODEL_FIELD_MAP: Record<string, { idKey: string; labelKey: string }> = {
+  education: { idKey: 'education_id', labelKey: 'specialisation' },
+  enrollment_category: { idKey: 'category_id', labelKey: 'category' },
+  users: { idKey: 'user_id', labelKey: 'user_name' },
+};
+
+function ApiDropdown({
+  label,
+  name,
+  model,
+  value,
+  onChange,
+  required = false,
+}: {
+  label: string;
+  name: string;
+  model: string;         // DB model/table name, e.g. 'education'
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  required?: boolean;
+}) {
+  const [options, setOptions] = useState<DropdownOption[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const { idKey, labelKey } = MODEL_FIELD_MAP[model] ?? { idKey: 'id', labelKey: 'name' };
+
+    publicApi.post(`/api/v1/get/${model}`, null)
+      .then(res => {
+        const json = res.data;
+        console.log('API RESPONSE:', model, json);
+        if (Array.isArray(json.data)) {
+          setOptions(
+            json.data.map((item: Record<string, unknown>) => ({
+              id: item[idKey],
+              name: item[labelKey] as string,
+            }))
+          );
+        } else {
+          console.error('Dropdown API unexpected response:', json);
+        }
+      })
+      .catch((err) => {
+        console.error(`Dropdown fetch error [${model}]:`, err);
+      })
+      .finally(() => setLoading(false));
+  }, [model]);
+
+  const labelCls = 'text-xs font-bold text-white tracking-wide';
+
+  return (
+    <div className="flex flex-col gap-1">
+      <label className={labelCls}>
+        {label} {required && <span className="text-rose-500">*</span>}
+      </label>
+      <SearchableDropdown
+        options={options}
+        value={value}
+        onChange={onChange as any}
+        placeholder={loading ? 'Loading...' : 'Select...'}
+        disabled={loading}
+        required={required}
+        name={name}
+      />
+    </div>
+  );
+}
+
+const STEPS_LIST = ['Personal Information', 'Education Details', 'Address'];
 
 export default function Login() {
-  const [isLogin, setIsLogin] = useState(true);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [isLogin, setIsLogin] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
   const navigate = useNavigate();
 
-  const handleAuth = (e: React.FormEvent) => {
+  const [formData, setFormData] = useState({
+    first_name: '', last_name: '', email: '', user_name: '',
+    password: '', confirm_password: '',
+    gender: '', phone_num: '', parent_cont_number: '',
+    qualification: '', enrollment_category: '', exp_in_years: '', passout_year: '',
+    state: '', district: '', village: '', reference_id: '',
+  });
+
+  const handleInputChange = (e: any) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleNext = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (currentStep < STEPS_LIST.length - 1) setCurrentStep(s => s + 1);
+  };
+
+  const handleBack = () => {
+    if (currentStep > 0) setCurrentStep(s => s - 1);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isLogin) {
-      // Simulate login logic
-      if (email && password) {
-        navigate('/dashboard');
-      }
+      if (formData.email && formData.password) navigate('/dashboard');
     } else {
-      // Simulate signup logic
-      if (name && email && password && password === confirmPassword) {
-        navigate('/dashboard');
-      } else if (password !== confirmPassword) {
+      if (formData.password !== formData.confirm_password) {
         alert('Passwords do not match');
+        return;
       }
+      navigate('/dashboard');
     }
   };
 
-  return (
-    <div 
-      className="flex align-items-center justify-content-center min-h-screen bg-cover bg-center bg-no-repeat relative" 
-      style={{ 
-        backgroundImage: 'url("https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1920&q=80")',
-        backgroundColor: 'var(--surface-ground)' 
-      }}
-    >
-      {/* Dark overlay to make the login card pop */}
-      <div className="absolute top-0 left-0 w-full h-full bg-black-alpha-60"></div>
-      
-      <div className="surface-card p-5 shadow-8 border-round-2xl w-full z-1" style={{ maxWidth: '450px' }}>
-        <div className="text-center mb-5">
-          <img src="https://primefaces.org/cdn/primereact/images/logo.png" alt="logo" height={50} className="mb-3" />
-          <div className="text-900 text-3xl font-medium mb-3">
-            {isLogin ? 'Welcome Back' : 'Create an Account'}
-          </div>
-          <span className="text-600 font-medium line-height-3">
-            {isLogin ? 'Sign in to your TPO Dashboard' : 'Sign up for a new account'}
-          </span>
-        </div>
+  const bgStyle = {
+    backgroundImage: "url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80')"
+  };
 
-        <form onSubmit={handleAuth}>
-          {!isLogin && (
-            <>
-              <label htmlFor="name" className="block text-900 font-medium mb-2">
-                Name
-              </label>
-              <InputText
-                id="name"
-                type="text"
-                className="w-full mb-3"
-                placeholder="John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </>
-          )}
+  const inputCls = "w-full h-[38px] px-3 bg-[#121212] border border-[#2e2e2e] rounded-md text-white text-xs placeholder-gray-500 focus:outline-none focus:border-[#bd57d9] focus:ring-1 focus:ring-[#bd57d9] transition-colors";
+  const labelCls = "text-xs font-bold text-white tracking-wide";
 
-          <label htmlFor="email" className="block text-900 font-medium mb-2">
-            Email
-          </label>
-          <InputText
-            id="email"
-            type="text"
-            className="w-full mb-3"
-            placeholder="admin@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
+  const renderInput = (label: string, name: string, type: string = 'text', required: boolean = false) => (
+    <div className="flex flex-col gap-1">
+      <label className={labelCls}>{label} {required && <span className="text-rose-500">*</span>}</label>
+      <input
+        type={type}
+        name={name}
+        required={required}
+        // @ts-ignore
+        value={formData[name]}
+        onChange={handleInputChange}
+        className={inputCls}
+        placeholder={`Enter ${label.toLowerCase()}`}
+      />
+    </div>
+  );
 
-          <label htmlFor="password" className="block text-900 font-medium mb-2">
-            Password
-          </label>
-          <Password
-            id="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            toggleMask
-            className="w-full mb-3"
-            inputClassName="w-full"
-            placeholder="Enter your password"
-            feedback={!isLogin}
-            required
-            autoComplete={isLogin ? "current-password" : "new-password"}
-          />
+  const renderPassword = (label: string, name: string) => (
+    <div className="flex flex-col gap-1">
+      <label className={labelCls}>{label} <span className="text-rose-500">*</span></label>
+      <div className="relative">
+        <input
+          type={showPassword ? 'text' : 'password'}
+          name={name}
+          required
+          // @ts-ignore
+          value={formData[name]}
+          onChange={handleInputChange}
+          className={`${inputCls} pr-10`}
+          placeholder="Enter password"
+        />
+        <button
+          type="button"
+          onClick={() => setShowPassword(!showPassword)}
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors focus:outline-none"
+          tabIndex={-1}
+        >
+          <i className={`pi ${showPassword ? 'pi-eye-slash' : 'pi-eye'} text-xs`}></i>
+        </button>
+      </div>
+    </div>
+  );
 
-          {!isLogin && (
-            <>
-              <label htmlFor="confirmPassword" className="block text-900 font-medium mb-2">
-                Confirm Password
-              </label>
-              <Password
-                id="confirmPassword"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                toggleMask
-                className="w-full mb-3"
-                inputClassName="w-full"
-                placeholder="Confirm your password"
-                feedback={false}
-                required
-                autoComplete="new-password"
-              />
-            </>
-          )}
+  const renderSelect = (label: string, name: string, options: string[], required: boolean = false) => {
+    const formattedOptions = options.map(opt => ({ id: opt, name: opt }));
+    return (
+      <div className="flex flex-col gap-1">
+        <label className={labelCls}>{label} {required && <span className="text-rose-500">*</span>}</label>
+        <SearchableDropdown
+          options={formattedOptions}
+          // @ts-ignore
+          value={formData[name as keyof typeof formData] as string}
+          onChange={handleInputChange}
+          placeholder="Select..."
+          required={required}
+          name={name}
+        />
+      </div>
+    );
+  };
 
-          {isLogin && (
-            <div className="flex align-items-center justify-content-between mb-6">
-              <div className="flex align-items-center">
-                <Checkbox 
-                  id="rememberme" 
-                  checked={rememberMe} 
-                  onChange={(e) => setRememberMe(e.checked ?? false)} 
-                  className="mr-2" 
-                />
-                <label htmlFor="rememberme" className="text-900 cursor-pointer">Remember me</label>
-              </div>
-              <a href="#" className="font-medium no-underline ml-2 text-blue-500 hover:text-blue-600 text-right cursor-pointer">
-                Forgot password?
-              </a>
+  if (isLogin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-cover bg-center relative font-sans" style={bgStyle}>
+        <div className="absolute inset-0 bg-black/60" />
+        <div className="relative z-10 w-full max-w-[400px] bg-black/40 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-2xl">
+          <div className="flex justify-center mb-4">
+            <div className="text-[#bd57d9]">
+              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
             </div>
-          )}
+          </div>
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-bold text-white tracking-wide">Sign In</h1>
+            <p className="text-gray-300 text-sm mt-2 font-medium">Sign in to access your account</p>
+          </div>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            {renderInput('Email', 'email', 'email', true)}
+            {renderPassword('Password', 'password')}
+            <div className="pt-2">
+              <button type="submit" className="w-full h-[40px] bg-[#be52d6] hover:bg-[#a844be] text-white font-medium rounded-md transition-colors relative flex items-center justify-center shadow-lg">
+                <i className="pi pi-sign-in absolute left-4 text-sm"></i>
+                <span className="text-sm tracking-wide">Sign In</span>
+              </button>
+            </div>
+          </form>
+          <div className="mt-6 text-center text-xs text-gray-300 font-medium">
+            Don't have an account?{' '}
+            <button type="button" onClick={() => { setIsLogin(false); setCurrentStep(0); }} className="text-white hover:text-[#be52d6] transition-colors ml-1 font-semibold">
+              Sign up
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-          {!isLogin && <div className="mb-4"></div>}
+  const Stepper = () => (
+    <div className="flex items-start justify-center mb-6 select-none w-full">
+      {STEPS_LIST.map((label, idx) => {
+        const isCompleted = idx < currentStep;
+        const isActive = idx === currentStep;
+        return (
+          <React.Fragment key={idx}>
+            <div className="flex flex-col items-center gap-1" style={{ minWidth: 80 }}>
+              <div
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-all duration-300
+                  ${isCompleted ? 'bg-[#bd57d9] border-[#bd57d9] text-white' :
+                    isActive ? 'bg-transparent border-[#bd57d9] text-[#bd57d9]' :
+                      'bg-transparent border-[#444] text-[#666]'}`}
+              >
+                {isCompleted ? <i className="pi pi-check text-xs" /> : idx + 1}
+              </div>
+              <span className={`text-[10px] font-semibold tracking-wide text-center leading-tight
+                ${isActive ? 'text-[#bd57d9]' : isCompleted ? 'text-white' : 'text-[#555]'}`}>
+                {label}
+              </span>
+            </div>
+            {idx < STEPS_LIST.length - 1 && (
+              <div className={`w-24 h-[2px] mt-[18px] mx-1 transition-all duration-300 ${idx < currentStep ? 'bg-[#bd57d9]' : 'bg-[#2e2e2e]'}`} />
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
 
-          <Button 
-            label={isLogin ? "Sign In" : "Sign Up"} 
-            icon="pi pi-user" 
-            className="w-full p-button-primary p-3 text-xl mb-3" 
-            type="submit" 
+  const isLastStep = currentStep === STEPS_LIST.length - 1;
+
+  const renderStepContent = () => {
+    if (currentStep === 0) {
+      return (
+        <div className="grid grid-cols-3 gap-x-4 gap-y-4">
+          {renderInput('First Name', 'first_name', 'text', true)}
+          {renderInput('Last Name', 'last_name', 'text', true)}
+          {renderInput('Username', 'user_name', 'text', true)}
+          {renderInput('Email Address', 'email', 'email', true)}
+          {renderInput('Phone Number', 'phone_num', 'tel', true)}
+          {renderInput('Parent Contact', 'parent_cont_number', 'tel', false)}
+          {renderSelect('Gender', 'gender', ['M', 'F'], true)}
+        </div>
+      );
+    }
+
+    if (currentStep === 1) {
+      return (
+        <div className="grid grid-cols-3 gap-x-4 gap-y-4 pb-20">
+          {renderPassword('Password', 'password')}
+          {renderPassword('Confirm Password', 'confirm_password')}
+          <ApiDropdown
+            label="Qualification"
+            name="qualification"
+            model="education"
+            value={formData.qualification}
+            onChange={handleInputChange}
+            required
           />
+          <ApiDropdown
+            label="Category"
+            name="enrollment_category"
+            model="enrollment_category"
+            value={formData.enrollment_category}
+            onChange={handleInputChange}
+            required
+          />
+          {renderInput('Experience (Years)', 'exp_in_years', 'number', false)}
+          {renderSelect('Passout Year', 'passout_year', ['2023', '2024', '2025', '2026', '2027', '2028'], true)}
+        </div>
+      );
+    }
 
-          <div className="text-center mt-3">
-            <span className="text-600 font-medium line-height-3">
-              {isLogin ? "Don't have an account? " : "Already have an account? "}
-            </span>
-            <a 
-              href="#" 
-              className="font-medium no-underline text-blue-500 hover:text-blue-600 cursor-pointer"
-              onClick={(e) => {
-                e.preventDefault();
-                setIsLogin(!isLogin);
-              }}
+    return (
+      <div className="grid grid-cols-3 gap-x-4 gap-y-4 pb-20">
+        {renderSelect('State', 'state', ['Maharashtra', 'Delhi', 'Karnataka', 'Gujarat', 'Tamil Nadu'], true)}
+        {renderSelect('District', 'district', ['Mumbai', 'Pune', 'Nagpur', 'New Delhi', 'Bangalore'], true)}
+        {renderInput('Village / City', 'village', 'text', true)}
+        <ApiDropdown
+          label="Reference User"
+          name="reference_id"
+          model="users"
+          value={formData.reference_id}
+          onChange={handleInputChange}
+          required={false}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-2 sm:p-4 bg-cover bg-center relative font-sans" style={bgStyle}>
+      <div className="absolute inset-0 bg-black/60" />
+      <div className="relative z-10 w-full max-w-3xl bg-black/40 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div className="flex flex-col items-center mb-5">
+          <div className="text-[#bd57d9] mb-2">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <line x1="19" y1="8" x2="19" y2="14" />
+              <line x1="22" y1="11" x2="16" y2="11" />
+            </svg>
+          </div>
+          <h1 className="text-xl font-bold text-white tracking-wide">Create an Account</h1>
+          <p className="text-gray-300 text-xs mt-1 font-medium">Join us to get started with your journey.</p>
+        </div>
+        <Stepper />
+        <div className="mb-4 px-1">
+          <p className="text-[#bd57d9] text-xs font-semibold uppercase tracking-widest">
+            Step {currentStep + 1} — {STEPS_LIST[currentStep]}
+          </p>
+          <div className="h-[1px] bg-[#2e2e2e] mt-2" />
+        </div>
+        <form onSubmit={isLastStep ? handleSubmit : handleNext}>
+          {renderStepContent()}
+          <div className="mt-6 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={handleBack}
+              disabled={currentStep === 0}
+              className="flex items-center gap-2 h-[38px] px-5 rounded-md border border-[#2e2e2e] text-white text-xs font-semibold hover:border-[#bd57d9] hover:text-[#bd57d9] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              {isLogin ? "Sign up" : "Sign in"}
-            </a>
+              <i className="pi pi-arrow-left text-[11px]" /> Back
+            </button>
+            <button
+              type="submit"
+              className="flex items-center gap-2 h-[38px] px-6 bg-[#be52d6] hover:bg-[#a844be] text-white text-xs font-semibold rounded-md transition-colors shadow-lg"
+            >
+              {isLastStep ? (
+                <><i className="pi pi-check text-[11px]" /> Create Account</>
+              ) : (
+                <>Next <i className="pi pi-arrow-right text-[11px]" /></>
+              )}
+            </button>
           </div>
         </form>
+        <div className="mt-5 text-center text-xs text-gray-300 font-medium">
+          Already have an account?{' '}
+          <button type="button" onClick={() => setIsLogin(true)} className="text-white hover:text-[#be52d6] transition-colors ml-1 font-semibold">
+            Sign in
+          </button>
+        </div>
       </div>
     </div>
   );
