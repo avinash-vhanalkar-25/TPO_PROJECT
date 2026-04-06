@@ -1,0 +1,21 @@
+/* Apply scroll to ALL Menubar submenus */
+.p-menubar .p-submenu-list {
+  max-height: 200px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Smooth scroll */
+.p-menubar .p-submenu-list {
+  scroll-behavior: smooth;
+}
+
+/* Optional scrollbar styling */
+.p-menubar .p-submenu-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.p-menubar .p-submenu-list::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}

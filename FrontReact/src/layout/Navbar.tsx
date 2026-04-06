@@ -28,8 +28,8 @@ export default function Navbar() {
 
   const itemRenderer = (item: any) => (
     <a className="flex align-items-center p-menuitem-link cursor-pointer hover:surface-hover border-round p-2 w-full transition-colors transition-duration-150" onClick={item.command}>
-        <span className={`${item.icon} text-primary mr-2`} />
-        <span className="font-medium text-color">{item.label}</span>
+      <span className={`${item.icon} text-primary mr-2`} />
+      <span className="font-medium text-color">{item.label}</span>
     </a>
   );
 
@@ -85,8 +85,8 @@ export default function Navbar() {
     {
       template: () => (
         <a className="flex align-items-center p-menuitem-link cursor-pointer hover:bg-red-50 border-round p-3 w-full transition-colors transition-duration-150" onClick={handleLogout}>
-            <span className="pi pi-sign-out text-red-500 mr-2 text-lg" />
-            <span className="font-bold text-red-500 text-lg">{t('Logout')}</span>
+          <span className="pi pi-sign-out text-red-500 mr-2 text-lg" />
+          <span className="font-bold text-red-500 text-lg">{t('Logout')}</span>
         </a>
       )
     }
@@ -94,11 +94,143 @@ export default function Navbar() {
 
   const items = [
     { label: t('Home'), icon: 'pi pi-home', command: () => navigate('/dashboard') },
-    { label: t('Students'), icon: 'pi pi-users', command: () => navigate('/dashboard/students') },
-    { label: t('Training'), icon: 'pi pi-book', command: () => navigate('/dashboard/training') },
-    { label: t('Placement'), icon: 'pi pi-briefcase', command: () => navigate('/dashboard/placement') },
-    { label: t('Fees'), icon: 'pi pi-wallet', command: () => navigate('/dashboard/fees') },
-    { label: t('Schedule'), icon: 'pi pi-calendar', command: () => navigate('/dashboard/schedule') },
+    // { label: 'Users', icon: 'pi pi-users', command: () => navigate('/dashboard/Users') },
+    // { label: t('Training'), icon: 'pi pi-book', command: () => navigate('/dashboard/training') },
+    // { label: t('Placement'), icon: 'pi pi-briefcase', command: () => navigate('/dashboard/placement') },
+    // { label: t('Fees'), icon: 'pi pi-wallet', command: () => navigate('/dashboard/fees') },
+    // { label: t('Schedule'), icon: 'pi pi-calendar', command: () => navigate('/dashboard/schedule') },
+
+
+
+
+    {
+      label: 'Users',
+      icon: 'pi pi-users',
+      items: [
+        {
+          label: 'Users',
+          command: () => navigate('/dashboard/users')
+        },
+        {
+          label: 'User_role',
+          command: () => navigate('/dashboard/user_role')
+        },
+        {
+          label: 'User_Permissions',
+          command: () => navigate('/dashboard/user_permissions')
+        },
+        {
+          label: 'View_Permission_Role',
+          command: () => navigate('/dashboard/view_permission_role')
+        },
+        {
+          label: 'View_Name',
+          command: () => navigate('/dashboard/view_name')
+        },
+        {
+          label: 'View_Permission',
+          command: () => navigate('/dashboard/view_permission')
+        },
+        {
+          label: 'User_Sessions',
+          command: () => navigate('/dashboard/user_sessions')
+        },
+
+      ]
+    },
+    {
+      label: t('Training'),
+      icon: 'pi pi-book',
+      items: [
+        {
+          label: 'Courses',
+          command: () => navigate('/dashboard/courses')
+        },
+        {
+          label: 'Batches',
+          command: () => navigate('/dashboard/batches')
+        },
+        {
+          label: 'Batch_Trainer',
+          command: () => navigate('/dashboard/batch_trainer')
+        },
+        {
+          label: 'Student_Enrollments',
+          command: () => navigate('/dashboard/student_enrollments')
+        },
+        {
+          label: 'Education',
+          command: () => navigate('/dashboard/education')
+        },
+        {
+          label: 'Enrollment_Category',
+          command: () => navigate('/dashboard/enrollment_category')
+        },
+        {
+          label: 'Assessments',
+          command: () => navigate('/dashboard/assessments')
+        },
+        {
+          label: 'Assessment_Submission',
+          command: () => navigate('/dashboard/assessment_submission')
+        },
+      ]
+    },
+
+    {
+      label: t('Placement'),
+      icon: 'pi pi-briefcase',
+      items: [
+        {
+          label: 'Companies',
+          command: () => navigate('/dashboard/companies')
+        },
+        {
+          label: 'Job_Postings',
+          command: () => navigate('/dashboard/job_postings')
+        },
+        {
+          label: 'Placements',
+          command: () => navigate('/dashboard/placements')
+        },
+        {
+          label: 'Interview_Assistance',
+          command: () => navigate('/dashboard/interview_assistance')
+        },
+      ]
+    },
+    {
+      label: t('Fees'),
+      icon: 'pi pi-wallet',
+      items: [
+        {
+          label: 'Payment_Category',
+          command: () => navigate('/dashboard/payment_category')
+        },
+        {
+          label: 'Payment_Transactions',
+          command: () => navigate('/dashboard/payment_transactions')
+        },
+        {
+          label: 'Student_Fees',
+          command: () => navigate('/dashboard/student_fees')
+        },
+      ]
+    },
+    {
+      label: t('Schedule'),
+      icon: 'pi pi-calendar',
+      items: [
+        {
+          label: 'Attendance',
+          command: () => navigate('/dashboard/attendance')
+        },
+        {
+      label: 'Notifications',
+      command: () => navigate('/dashboard/notifications')
+    }
+      ]
+    },
     { label: t('Reports'), icon: 'pi pi-chart-bar', command: () => navigate('/dashboard/reports') }
   ];
 
@@ -114,16 +246,21 @@ export default function Navbar() {
   const end = (
     <div className="flex align-items-center gap-3">
       <Menu model={profileItems} popup ref={menuLeft} id="popup_menu_left" />
-      <Avatar 
-        image="https://primefaces.org/cdn/primereact/images/avatar/amyelsner.png" 
-        shape="circle" 
+      <Avatar
+        image="https://primefaces.org/cdn/primereact/images/avatar/amyelsner.png"
+        shape="circle"
         className="cursor-pointer"
-        onClick={(event) => menuLeft.current?.toggle(event)} 
-        aria-controls="popup_menu_left" 
-        aria-haspopup 
+        onClick={(event) => menuLeft.current?.toggle(event)}
+        aria-controls="popup_menu_left"
+        aria-haspopup
       />
     </div>
   );
 
   return <Menubar model={items} start={start} end={end} />;
 }
+
+
+
+
+
