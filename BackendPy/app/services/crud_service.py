@@ -1,10 +1,11 @@
 from typing import Optional
-from sqlalchemy import text, select, func
+from sqlalchemy import text, select, func,inspect
 from app.db import session
 from app.schemas.api_schemas import QueryOutput
 import json
 import pandas as pd
 from sqlalchemy.orm import Session
+from fastapi import HTTPException
 
 class DBService:
     def get_data(self,db: session, model: str, req_data: Optional[QueryOutput]):        
@@ -122,3 +123,45 @@ class DBService:
             "message": "Record not found",
             "deleted_data": None
         }
+
+    def upsert_data(self, db, model: str, payload):
+        
+        if isinstance(payload, dict) and "data" in payload:
+            records = payload["data"]
+            if isinstance(records, dict):
+                records = [records]
+            if not isinstance(records, list) or not records:
+                raise HTTPException(status_code=400, detail="'data' must be non-empty")
+        else:
+            raise HTTPException(status_code=400, detail="Invalid payload format")
+
+        config = self.get_model_schema(model, "upsertmodels")
+        main_table = config.get("table_name") or config.get("model_name") or model
+        inspector = inspect(db.bind)
+        if main_table not in inspector.get_table_names():
+            raise HTTPException(status_code=400, detail=f"Table '{main_table}' does not exist")
+
+        try:
+            db.execute(
+                text("SELECT public.dynamic_upsert(CAST(:main_table AS TEXT), CAST(:data AS JSONB))"),
+                {
+                    "main_table": main_table,
+                    "data": json.dumps(records)
+                }
+            )
+
+            db.commit()
+
+            return {
+                "status": True,
+                "message": f"Upsert on '{model}' completed successfully"
+            }
+
+        except HTTPException:
+            db.rollback()
+            raise
+
+        except Exception as exc:
+            db.rollback()
+            raise HTTPException(status_code=500, detail=str(exc))
+        

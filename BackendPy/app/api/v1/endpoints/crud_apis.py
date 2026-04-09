@@ -77,3 +77,13 @@ def delete_data(model: str, pk: int, db: Session = Depends(get_db)):
         return service.delete_data(db, model, pk)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+
+@router.put("/upsert/{model}")
+def upsert_table(model: str, payload: list[dict] | dict, db: Session = Depends(get_db)):
+    try:
+        return DBService().upsert_data(db, model, payload)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

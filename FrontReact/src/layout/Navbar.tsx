@@ -237,14 +237,15 @@ export default function Navbar() {
   const start = (
     <img
       alt="logo"
-      src="https://primefaces.org/cdn/primereact/images/logo.png "
-      height="40"
-      className="mr-2"
+      src="https://primefaces.org/cdn/primereact/images/logo.png"
+      className="h-[32px] w-auto mr-5 ml-2 cursor-pointer transition-all hover:scale-105"
+      style={{ objectFit: 'contain' }}
+      onClick={() => navigate('/dashboard')}
     />
   );
 
   const end = (
-    <div className="flex align-items-center gap-3">
+    <div className="flex align-items-center gap-3 pr-3">
       <Menu model={profileItems} popup ref={menuLeft} id="popup_menu_left" />
       <Avatar
         image="https://primefaces.org/cdn/primereact/images/avatar/amyelsner.png"
@@ -257,7 +258,17 @@ export default function Navbar() {
     </div>
   );
 
-  return <Menubar model={items} start={start} end={end} />;
+  return (
+    <Menubar
+      model={items}
+      start={start}
+      end={end}
+      className="px-4 py-2 bg-[#121212] border-none"
+      pt={{
+        root: { style: { borderBottom: '1px solid #2e2e2e', borderRadius: '0' } }
+      }}
+    />
+  );
 }
 
 

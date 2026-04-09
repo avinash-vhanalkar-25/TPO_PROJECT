@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const QUALIFICATION_OPTIONS: {id: string, name: string}[] = [];
 
@@ -110,6 +111,7 @@ function SearchableDropdown({
 const STEPS_LIST = ['Personal Information', 'Education Details', 'Address'];
 
 export default function Login() {
+  const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -203,13 +205,11 @@ export default function Login() {
     e.preventDefault();
     if (isLogin) {
       if (validateLogin()) {
-        console.log("Login form data submitted:", formData);
-        alert("Login successful! Check console for data.");
+        navigate('/dashboard');
       }
     } else {
       if (validateStep(currentStep)) {
-        console.log("Signup form data submitted:", formData);
-        alert("Signup successful! Check console for data.");
+        navigate('/dashboard');
       }
     }
   };
@@ -301,13 +301,12 @@ export default function Login() {
         <div className="absolute inset-0 bg-black/60" />
         <div className="relative z-10 w-full max-w-[400px] bg-black/40 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-2xl">
           <div className="flex justify-center mb-4">
-            <div className="text-[#bd57d9]">
-              <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
-            </div>
+            <img 
+              alt="logo" 
+              src="https://primefaces.org/cdn/primereact/images/logo.png" 
+              className="h-[40px] w-auto drop-shadow-md"
+              style={{ objectFit: 'contain' }}
+            />
           </div>
           <div className="text-center mb-6">
             <h1 className="text-2xl font-bold text-white tracking-wide">Sign In</h1>
@@ -409,13 +408,13 @@ export default function Login() {
       <div className="absolute inset-0 bg-black/60" />
       <div className="relative z-10 w-full max-w-3xl bg-black/40 backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col items-center mb-5">
-          <div className="text-[#bd57d9] mb-2">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <line x1="19" y1="8" x2="19" y2="14" />
-              <line x1="22" y1="11" x2="16" y2="11" />
-            </svg>
+          <div className="mb-3">
+            <img 
+              alt="logo" 
+              src="https://primefaces.org/cdn/primereact/images/logo.png" 
+              className="h-[36px] w-auto drop-shadow-md"
+              style={{ objectFit: 'contain' }}
+            />
           </div>
           <h1 className="text-xl font-bold text-white tracking-wide">Create an Account</h1>
           <p className="text-gray-300 text-xs mt-1 font-medium">Join us to get started with your journey.</p>
