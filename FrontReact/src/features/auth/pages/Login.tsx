@@ -1,28 +1,28 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { publicApi } from '../../../services/api';
 
-interface DropdownOption {
-  id: number | string;
-  name: string;
-}
+const QUALIFICATION_OPTIONS: {id: string, name: string}[] = [];
 
+const CATEGORY_OPTIONS: {id: string, name: string}[] = [];
+
+const REFERENCE_OPTIONS: {id: string, name: string}[] = [];
+
+// Unified Searchable Dropdown
 function SearchableDropdown({
   options,
   value,
   onChange,
   placeholder = "Select...",
-  disabled = false,
   required = false,
   name,
+  error
 }: {
   options: { id: string | number; name: string }[];
   value: string;
   onChange: (e: any) => void;
   placeholder?: string;
-  disabled?: boolean;
   required?: boolean;
   name: string;
+  error?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -50,35 +50,26 @@ function SearchableDropdown({
     setSearchTerm('');
   };
 
-  const selectCls =
-    'w-full h-[38px] pl-3 pr-8 appearance-none bg-[#121212] border border-[#2e2e2e] rounded-md text-white text-xs focus:outline-none focus:border-[#bd57d9] focus:ring-1 focus:ring-[#bd57d9] transition-colors cursor-pointer flex items-center';
+  const selectCls = `w-full h-[38px] pl-3 pr-8 appearance-none bg-[#121212] border ${error ? 'border-red-500' : 'border-[#2e2e2e]'} rounded-md text-xs focus:outline-none focus:border-[#bd57d9] focus:ring-1 focus:ring-[#bd57d9] transition-colors cursor-pointer flex items-center relative`;
 
   return (
     <div className="relative" ref={wrapperRef}>
+      {/* Clickable Dropdown Trigger */}
       <div
-        className={`${selectCls} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-        onClick={() => !disabled && setIsOpen(!isOpen)}
+        className={selectCls}
+        onClick={() => setIsOpen(!isOpen)}
       >
-        <span className={`${selectedOption ? 'text-white' : 'text-gray-500'} truncate block w-full text-left`}>
+        <span className={`truncate block w-full text-left ${selectedOption ? 'text-white' : 'text-gray-500'}`}>
           {selectedOption ? selectedOption.name : placeholder}
         </span>
+        {/* User requested a search icon button here instead of chevron */}
         <i
-          className={`pi pi-chevron-down text-gray-400 pointer-events-none text-[10px] transition-transform ${isOpen ? 'rotate-180' : ''
+          className={`pi pi-search text-gray-400 pointer-events-none text-[10px] transition-transform ${isOpen ? 'rotate-90' : ''
             } absolute right-3 top-1/2 -translate-y-1/2`}
         />
       </div>
 
-      {required && (
-        <input
-          type="text"
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 opacity-0 w-0 h-0 pointer-events-none"
-          required={required}
-          value={value}
-          onChange={() => { }}
-          tabIndex={-1}
-        />
-      )}
-
+      {/* Popover Content */}
       {isOpen && (
         <div className="absolute z-50 w-full mt-1 bg-[#121212] border border-[#2e2e2e] rounded-md shadow-lg overflow-hidden">
           <div className="p-2 border-b border-[#2e2e2e]">
@@ -96,7 +87,7 @@ function SearchableDropdown({
             </div>
           </div>
           <div className="max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-[#2e2e2e] scrollbar-track-transparent">
-            {filteredOptions.length > 0 ? (
+            {filteredOptions.length > 0 && (
               filteredOptions.map(opt => (
                 <div
                   key={String(opt.id) + opt.name}
@@ -107,83 +98,11 @@ function SearchableDropdown({
                   {opt.name}
                 </div>
               ))
-            ) : (
-              <div className="px-3 py-4 text-xs text-center text-gray-500">
-                No results found
-              </div>
             )}
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-// Mapping: model name → which DB fields are the id and label
-const MODEL_FIELD_MAP: Record<string, { idKey: string; labelKey: string }> = {
-  education: { idKey: 'education_id', labelKey: 'specialisation' },
-  enrollment_category: { idKey: 'category_id', labelKey: 'category' },
-  users: { idKey: 'user_id', labelKey: 'user_name' },
-};
-
-function ApiDropdown({
-  label,
-  name,
-  model,
-  value,
-  onChange,
-  required = false,
-}: {
-  label: string;
-  name: string;
-  model: string;         // DB model/table name, e.g. 'education'
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
-  required?: boolean;
-}) {
-  const [options, setOptions] = useState<DropdownOption[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const { idKey, labelKey } = MODEL_FIELD_MAP[model] ?? { idKey: 'id', labelKey: 'name' };
-
-    publicApi.post(`/api/v1/get/${model}`, {})
-      .then(res => {
-        const json = res.data;
-        console.log('API RESPONSE:', model, json);
-        if (Array.isArray(json.data)) {
-          setOptions(
-            json.data.map((item: Record<string, unknown>) => ({
-              id: item[idKey],
-              name: item[labelKey] as string,
-            }))
-          );
-        } else {
-          console.error('Dropdown API unexpected response:', json);
-        }
-      })
-      .catch((err) => {
-        console.error(`Dropdown fetch error [${model}]:`, err);
-      })
-      .finally(() => setLoading(false));
-  }, [model]);
-
-  const labelCls = 'text-xs font-bold text-white tracking-wide';
-
-  return (
-    <div className="flex flex-col gap-1">
-      <label className={labelCls}>
-        {label} {required && <span className="text-rose-500">*</span>}
-      </label>
-      <SearchableDropdown
-        options={options}
-        value={value}
-        onChange={onChange as any}
-        placeholder={loading ? 'Loading...' : 'Select...'}
-        disabled={loading}
-        required={required}
-        name={name}
-      />
+      {error && <span className="text-red-500 text-[10px] absolute top-full left-0 mt-[2px]">{error}</span>}
     </div>
   );
 }
@@ -194,7 +113,7 @@ export default function Login() {
   const [isLogin, setIsLogin] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-  const navigate = useNavigate();
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [formData, setFormData] = useState({
     first_name: '', last_name: '', email: '', user_name: '',
@@ -207,11 +126,73 @@ export default function Login() {
   const handleInputChange = (e: any) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    // Clear error when typing
+    if (errors[name]) {
+      setErrors(prev => {
+        const newErrs = { ...prev };
+        delete newErrs[name];
+        return newErrs;
+      });
+    }
+  };
+
+  const validateLogin = () => {
+    const newErrors: Record<string, string> = {};
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email) {
+      newErrors.email = "Email is required";
+    } else if (!emailRegex.test(formData.email)) {
+      newErrors.email = "Invalid email format";
+    }
+    if (!formData.password) newErrors.password = "Password is required";
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const validateStep = (step: number) => {
+    const newErrors: Record<string, string> = {};
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (step === 0) {
+      if (!formData.first_name) newErrors.first_name = "First name is required";
+      if (!formData.last_name) newErrors.last_name = "Last name is required";
+      if (!formData.user_name) newErrors.user_name = "Username is required";
+      if (!formData.email) {
+        newErrors.email = "Email is required";
+      } else if (!emailRegex.test(formData.email)) {
+        newErrors.email = "Invalid email format";
+      }
+      if (!formData.phone_num) newErrors.phone_num = "Phone number is required";
+      if (!formData.gender) newErrors.gender = "Gender is required";
+    }
+
+    if (step === 1) {
+      if (!formData.password) newErrors.password = "Password is required";
+      if (!formData.confirm_password) {
+        newErrors.confirm_password = "Confirmation is required";
+      } else if (formData.password !== formData.confirm_password) {
+        newErrors.confirm_password = "Passwords do not match";
+      }
+      if (!formData.qualification) newErrors.qualification = "Qualification is required";
+      if (!formData.enrollment_category) newErrors.enrollment_category = "Category is required";
+      if (!formData.passout_year) newErrors.passout_year = "Passout year is required";
+    }
+
+    if (step === 2) {
+      if (!formData.state) newErrors.state = "State is required";
+      if (!formData.district) newErrors.district = "District is required";
+      if (!formData.village) newErrors.village = "Village/City is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleNext = (e: React.FormEvent) => {
     e.preventDefault();
-    if (currentStep < STEPS_LIST.length - 1) setCurrentStep(s => s + 1);
+    if (validateStep(currentStep)) {
+      if (currentStep < STEPS_LIST.length - 1) setCurrentStep(s => s + 1);
+    }
   };
 
   const handleBack = () => {
@@ -221,13 +202,15 @@ export default function Login() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isLogin) {
-      if (formData.email && formData.password) navigate('/dashboard');
-    } else {
-      if (formData.password !== formData.confirm_password) {
-        alert('Passwords do not match');
-        return;
+      if (validateLogin()) {
+        console.log("Login form data submitted:", formData);
+        alert("Login successful! Check console for data.");
       }
-      navigate('/dashboard');
+    } else {
+      if (validateStep(currentStep)) {
+        console.log("Signup form data submitted:", formData);
+        alert("Signup successful! Check console for data.");
+      }
     }
   };
 
@@ -235,67 +218,81 @@ export default function Login() {
     backgroundImage: "url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80')"
   };
 
-  const inputCls = "w-full h-[38px] px-3 bg-[#121212] border border-[#2e2e2e] rounded-md text-white text-xs placeholder-gray-500 focus:outline-none focus:border-[#bd57d9] focus:ring-1 focus:ring-[#bd57d9] transition-colors";
   const labelCls = "text-xs font-bold text-white tracking-wide";
 
-  const renderInput = (label: string, name: string, type: string = 'text', required: boolean = false) => (
-    <div className="flex flex-col gap-1">
-      <label className={labelCls}>{label} {required && <span className="text-rose-500">*</span>}</label>
-      <input
-        type={type}
-        name={name}
-        required={required}
-        // @ts-ignore
-        value={formData[name]}
-        onChange={handleInputChange}
-        className={inputCls}
-        placeholder={`Enter ${label.toLowerCase()}`}
-      />
-    </div>
-  );
-
-  const renderPassword = (label: string, name: string) => (
-    <div className="flex flex-col gap-1">
-      <label className={labelCls}>{label} <span className="text-rose-500">*</span></label>
-      <div className="relative">
+  const renderInput = (label: string, name: string, type: string = 'text', required: boolean = false) => {
+    const error = errors[name];
+    const inputCls = `w-full h-[38px] px-3 bg-[#121212] border ${error ? 'border-red-500' : 'border-[#2e2e2e]'} rounded-md text-white text-xs placeholder-gray-500 focus:outline-none focus:border-[#bd57d9] focus:ring-1 focus:ring-[#bd57d9] transition-colors`;
+    
+    return (
+      <div className="flex flex-col gap-1 relative mb-5">
+        <label className={labelCls}>{label} {required && <span className="text-rose-500">*</span>}</label>
         <input
-          type={showPassword ? 'text' : 'password'}
+          type={type}
           name={name}
-          required
           // @ts-ignore
           value={formData[name]}
           onChange={handleInputChange}
-          className={`${inputCls} pr-10`}
-          placeholder="Enter password"
+          className={inputCls}
+          placeholder={`Enter ${label.toLowerCase()}`}
         />
-        <button
-          type="button"
-          onClick={() => setShowPassword(!showPassword)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors focus:outline-none"
-          tabIndex={-1}
-        >
-          <i className={`pi ${showPassword ? 'pi-eye-slash' : 'pi-eye'} text-xs`}></i>
-        </button>
+        {error && <span className="text-red-500 text-[10px] absolute top-full left-0 mt-[2px]">{error}</span>}
       </div>
-    </div>
-  );
+    );
+  };
 
-  const renderSelect = (label: string, name: string, options: string[], required: boolean = false) => {
-    const formattedOptions = options.map(opt => ({ id: opt, name: opt }));
+  const renderPassword = (label: string, name: string) => {
+    const error = errors[name];
+    const inputCls = `w-full h-[38px] px-3 bg-[#121212] border ${error ? 'border-red-500' : 'border-[#2e2e2e]'} rounded-md text-white text-xs placeholder-gray-500 focus:outline-none focus:border-[#bd57d9] focus:ring-1 focus:ring-[#bd57d9] transition-colors`;
+    
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 relative mb-5">
+        <label className={labelCls}>{label} <span className="text-rose-500">*</span></label>
+        <div className="relative">
+          <input
+            type={showPassword ? 'text' : 'password'}
+            name={name}
+            // @ts-ignore
+            value={formData[name]}
+            onChange={handleInputChange}
+            className={`${inputCls} pr-10`}
+            placeholder="Enter password"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors focus:outline-none"
+            tabIndex={-1}
+          >
+            <i className={`pi ${showPassword ? 'pi-eye-slash' : 'pi-eye'} text-xs`}></i>
+          </button>
+        </div>
+        {error && <span className="text-red-500 text-[10px] absolute top-full left-0 mt-[2px]">{error}</span>}
+      </div>
+    );
+  };
+
+  const renderSelect = (label: string, name: string, options: { id: string, name: string }[], required: boolean = false) => {
+    const error = errors[name];
+    return (
+      <div className="flex flex-col gap-1 relative mb-5">
         <label className={labelCls}>{label} {required && <span className="text-rose-500">*</span>}</label>
         <SearchableDropdown
-          options={formattedOptions}
+          options={options}
           // @ts-ignore
           value={formData[name as keyof typeof formData] as string}
           onChange={handleInputChange}
           placeholder="Select..."
           required={required}
           name={name}
+          error={error}
         />
       </div>
     );
+  };
+
+  const renderSimpleSelect = (label: string, name: string, optionsList: string[], required: boolean = false) => {
+    return renderSelect(label, name, optionsList.map(opt => ({ id: opt, name: opt })), required);
   };
 
   if (isLogin) {
@@ -316,7 +313,7 @@ export default function Login() {
             <h1 className="text-2xl font-bold text-white tracking-wide">Sign In</h1>
             <p className="text-gray-300 text-sm mt-2 font-medium">Sign in to access your account</p>
           </div>
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {renderInput('Email', 'email', 'email', true)}
             {renderPassword('Password', 'password')}
             <div className="pt-2">
@@ -328,7 +325,7 @@ export default function Login() {
           </form>
           <div className="mt-6 text-center text-xs text-gray-300 font-medium">
             Don't have an account?{' '}
-            <button type="button" onClick={() => { setIsLogin(false); setCurrentStep(0); }} className="text-white hover:text-[#be52d6] transition-colors ml-1 font-semibold">
+            <button type="button" onClick={() => { setIsLogin(false); setCurrentStep(0); setErrors({}); }} className="text-white hover:text-[#be52d6] transition-colors ml-1 font-semibold">
               Sign up
             </button>
           </div>
@@ -372,58 +369,37 @@ export default function Login() {
   const renderStepContent = () => {
     if (currentStep === 0) {
       return (
-        <div className="grid grid-cols-3 gap-x-4 gap-y-4">
+        <div className="grid grid-cols-3 gap-x-4 gap-y-4 pb-4">
           {renderInput('First Name', 'first_name', 'text', true)}
           {renderInput('Last Name', 'last_name', 'text', true)}
           {renderInput('Username', 'user_name', 'text', true)}
           {renderInput('Email Address', 'email', 'email', true)}
           {renderInput('Phone Number', 'phone_num', 'tel', true)}
           {renderInput('Parent Contact', 'parent_cont_number', 'tel', false)}
-          {renderSelect('Gender', 'gender', ['M', 'F'], true)}
+          {renderSimpleSelect('Gender', 'gender', ['Male', 'Female', 'Other'], true)}
         </div>
       );
     }
 
     if (currentStep === 1) {
       return (
-        <div className="grid grid-cols-3 gap-x-4 gap-y-4 pb-20">
+        <div className="grid grid-cols-3 gap-x-4 gap-y-4 pb-4">
           {renderPassword('Password', 'password')}
           {renderPassword('Confirm Password', 'confirm_password')}
-          <ApiDropdown
-            label="Qualification"
-            name="qualification"
-            model="education"
-            value={formData.qualification}
-            onChange={handleInputChange}
-            required
-          />
-          <ApiDropdown
-            label="Category"
-            name="enrollment_category"
-            model="enrollment_category"
-            value={formData.enrollment_category}
-            onChange={handleInputChange}
-            required
-          />
+          {renderSelect('Qualification', 'qualification', QUALIFICATION_OPTIONS, true)}
+          {renderSelect('Category', 'enrollment_category', CATEGORY_OPTIONS, true)}
           {renderInput('Experience (Years)', 'exp_in_years', 'number', false)}
-          {renderSelect('Passout Year', 'passout_year', ['2023', '2024', '2025', '2026', '2027', '2028'], true)}
+          {renderSimpleSelect('Passout Year', 'passout_year', [], true)}
         </div>
       );
     }
 
     return (
-      <div className="grid grid-cols-3 gap-x-4 gap-y-4 pb-20">
-        {renderSelect('State', 'state', ['Maharashtra', 'Delhi', 'Karnataka', 'Gujarat', 'Tamil Nadu'], true)}
-        {renderSelect('District', 'district', ['Mumbai', 'Pune', 'Nagpur', 'New Delhi', 'Bangalore'], true)}
+      <div className="grid grid-cols-3 gap-x-4 gap-y-4 pb-4">
+        {renderSimpleSelect('State', 'state', [], true)}
+        {renderSimpleSelect('District', 'district', [], true)}
         {renderInput('Village / City', 'village', 'text', true)}
-        <ApiDropdown
-          label="Reference User"
-          name="reference_id"
-          model="users"
-          value={formData.reference_id}
-          onChange={handleInputChange}
-          required={false}
-        />
+        {renderSelect('Reference User', 'reference_id', REFERENCE_OPTIONS, false)}
       </div>
     );
   };
@@ -469,14 +445,14 @@ export default function Login() {
               {isLastStep ? (
                 <><i className="pi pi-check text-[11px]" /> Create Account</>
               ) : (
-                <>Next <i className="pi pi-arrow-right text-[11px]" /></>
+                <React.Fragment>Next <i className="pi pi-arrow-right text-[11px]" /></React.Fragment>
               )}
             </button>
           </div>
         </form>
         <div className="mt-5 text-center text-xs text-gray-300 font-medium">
           Already have an account?{' '}
-          <button type="button" onClick={() => setIsLogin(true)} className="text-white hover:text-[#be52d6] transition-colors ml-1 font-semibold">
+          <button type="button" onClick={() => { setIsLogin(true); setErrors({}); }} className="text-white hover:text-[#be52d6] transition-colors ml-1 font-semibold">
             Sign in
           </button>
         </div>
