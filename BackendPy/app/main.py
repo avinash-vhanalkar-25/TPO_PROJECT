@@ -4,13 +4,12 @@ from app.api.v1.endpoints.crud_apis import router as crud_router
 
 app = FastAPI()
 
-origins = ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(crud_router, prefix="/api/v1")
 
+app.include_router(crud_router, prefix="/api/v1")

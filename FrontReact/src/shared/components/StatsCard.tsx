@@ -1,4 +1,3 @@
-import { Card } from "primereact/card";
 import './StatsCard.css';
 
 interface StatsCardProps {
@@ -9,41 +8,34 @@ interface StatsCardProps {
   subtitle?: string;
 }
 
-
- const colorMap:any = {
-    primary: "var(--primary-color)",
-    success: "var(--green-500)",
-    info: "var(--blue-500)",
-    warning: "var(--yellow-500)",
-    danger: "var(--red-500)",
-    help: "var(--purple-500)",
-    secondary: "var(--bluegray-500)",
-  };
-
+const colorMap: any = {
+  primary: "bg-[#3b82f6]",
+  success: "bg-[#4ade80]",  // Soft green matching screenshot
+  info: "bg-[#3b82f6]",     // Blue matching training sessions
+  warning: "bg-[#fbbf24]",  // Yellow matching placement rate
+  danger: "bg-[#ef4444]",
+  help: "bg-[#b861cc]",     // Proper purple for total students
+  secondary: "bg-[#64748b]",
+};
 
 export default function StatsCard({
   title,
   value,
   icon,
-  severity ="primary",
+  severity = "primary",
   subtitle = "Live snapshot",
 }: StatsCardProps) {
   
   return (
-    <Card className="shadow-4 border-round-xl stats-card-hover"
-    style={{ background: colorMap[severity], color: 'white', transition: 'transform 0.2s, box-shadow 0.2s' }}>
-      <div className="flex justify-content-between align-items-center">
-        
-        {/* Left Section */}
-        <div>
-          <div className="text-sm opacity-80">{title}</div>
-          <div className="text-4xl font-bold mt-2">{value}</div>
-          <div className="text-sm mt-2 opacity-80">{subtitle}</div>
+    <div className={`${colorMap[severity] || colorMap.primary} text-white rounded-xl p-4 md:p-5 shadow-lg flex justify-between items-center transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] cursor-default`}>
+      <div className="flex flex-col">
+        <div className="text-xs font-medium opacity-90 tracking-wide mb-1">{title}</div>
+        <div className="text-3xl font-bold tracking-wider">{value}</div>
+        <div className="text-[10px] mt-3 opacity-80 flex items-center gap-1">
+          {subtitle}
         </div>
-
-        {/* Icon */}
-        <i className={`pi ${icon} text-5xl opacity-50`}></i>
       </div>
-    </Card>
+      <i className={`pi ${icon} text-4xl opacity-40 ml-4`}></i>
+    </div>
   );
 }

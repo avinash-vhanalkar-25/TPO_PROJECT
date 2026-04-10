@@ -18,7 +18,7 @@ export default function Home() {
       title: "Total Students",
       value: dashboardStats.totalStudents,
       icon: "pi-users",
-      severity: "primary",
+      severity: "help",
     },
     {
       title: "Active Placements",
@@ -71,15 +71,21 @@ export default function Home() {
   ];
 
   return (
-    <div className="surface-ground px-4 py-5 md:px-6 lg:px-8">
+    <div className="bg-[#121212] min-h-screen px-4 py-5 md:px-6 lg:px-8 text-white">
       {/* Hero Welcome Section */}
-      <div className="flex flex-column md:flex-row justify-content-between align-items-center mb-5">
+      <div className="flex flex-column md:flex-row justify-content-between align-items-center mb-6">
         <div>
-          <h1 className="text-900 font-bold text-4xl mb-2 mt-0">Welcome back, Admin</h1>
-          <p className="text-600 text-xl m-0">Here's your Training & Placement overview.</p>
+          <h1 className="text-white font-bold text-3xl mb-2 mt-0 tracking-wide">Welcome back, Admin</h1>
+          <p className="text-gray-300 text-sm m-0 font-medium tracking-wide">Here's your Training & Placement overview.</p>
         </div>
         <div className="flex gap-3 mt-4 md:mt-0">
-          <Button label="Add Student" icon="pi pi-user-plus" className="p-button-rounded p-button-outlined shadow-2 bg-white" onClick={() => navigate('/students')} />
+          <button 
+            onClick={() => navigate('/students')} 
+            className="flex items-center gap-2 bg-white text-[#bd57d9] font-bold text-xs px-5 py-2.5 rounded-full shadow-lg hover:scale-105 transition-all outline-none border-none cursor-pointer"
+          >
+            <i className="pi pi-user-plus text-xs"></i>
+            <span>Add Student</span>
+          </button>
         </div>
       </div>
 

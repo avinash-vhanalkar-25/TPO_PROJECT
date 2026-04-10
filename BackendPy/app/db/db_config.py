@@ -73,21 +73,7 @@ GET_FUNCS = {
         "offset": 0
     },
 
-    "education":{
-        "fun_name": "crud_get_education",
-        "filters": {},
-        "sort_col": {"education_id": "ASC"},
-        "limit": 1000,
-        "offset": 0
-    },
 
-    "enrollment_category":{
-        "fun_name": "crud_get_enrollment_category",
-        "filters": {},
-        "sort_col": {"category_id": "ASC"},
-        "limit": 1000,
-        "offset": 0
-    },
     
     "interview_assistance":{
         "fun_name": "crud_get_interview_assistance",
