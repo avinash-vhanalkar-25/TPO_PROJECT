@@ -176,18 +176,35 @@ export default function DataTable({
       <div className="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
         <h2 className="m-0 mb-3 md:mb-0 text-primary font-bold text-2xl">{headerTitle}</h2>
         <div className="flex flex-wrap gap-2 align-items-center">
-          <Button icon="pi pi-plus" severity="success" rounded outlined aria-label="New" tooltip="New" onClick={openNew} />
-          <Button icon="pi pi-trash" severity="danger" rounded outlined aria-label="Delete" tooltip="Delete" onClick={confirmDeleteSelected} disabled={!selectedRecords || !selectedRecords.length} />
-          <Button icon="pi pi-upload" severity="help" rounded outlined aria-label="Export" tooltip="Export" onClick={() => dt.current?.exportCSV()} />
+          <Button 
+            icon="pi pi-plus" 
+            aria-label="New" tooltip="New" onClick={openNew} 
+            className="flex items-center justify-center bg-transparent transition-colors hover:bg-green-500/10 cursor-pointer p-0"
+            style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid #4ade80', color: '#4ade80' }}
+          />
+          <Button 
+            icon="pi pi-trash" 
+            aria-label="Delete" tooltip="Delete" onClick={confirmDeleteSelected} disabled={!selectedRecords || !selectedRecords.length} 
+            className="flex items-center justify-center bg-transparent transition-colors hover:bg-pink-500/10 cursor-pointer p-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid #f472b6', color: '#f472b6' }}
+          />
+          <Button 
+            icon="pi pi-upload" 
+            aria-label="Export" tooltip="Export" onClick={() => dt.current?.exportCSV()} 
+            className="flex items-center justify-center bg-transparent transition-colors hover:bg-purple-500/10 cursor-pointer p-0"
+            style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid #c084fc', color: '#c084fc' }}
+          />
           
-          <IconField iconPosition="left">
-            <InputIcon className="pi pi-search"> </InputIcon>
-            <InputText
-              value={globalFilterValue}
-              onChange={onGlobalFilterChange}
+          <div className="relative">
+            <i className="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              className="w-full sm:w-auto h-[38px] pl-9 pr-3 bg-[#121212] border border-[#2e2e2e] rounded-md text-white text-sm placeholder-gray-500 focus:outline-none focus:border-[#bd57d9] focus:ring-1 focus:ring-[#bd57d9] transition-colors"
               placeholder="Global Search"
+              value={globalFilterValue}
+              onChange={onGlobalFilterChange as any}
             />
-          </IconField>
+          </div>
         </div>
       </div>
     );
